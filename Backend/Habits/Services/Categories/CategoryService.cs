@@ -11,30 +11,54 @@ namespace Habits.Services.Categories
         {
             _ctx = ctx;
         }
-        public async Task<Result<List<Category>>> GetAll(string idUser)
+        public async Task<Result<List<Category>>> GetAll(string idUser, CancellationToken ct)
         {
-            var categories = await _ctx.Categories.Where(category => category.IdUser == idUser).ToListAsync();
+            var categories = await _ctx.Categories
+                .AsNoTracking()
+                .Where(category => category.IdUser == idUser)
+                .ToListAsync(ct);
 
             return Result<List<Category>>.Success(categories);
         }
-
-        public async Task<Result<Category>> Post(User user, PostCategoryRequest body)
+        public async Task<Result<Category>> Post(User user, PostCategoryRequest body, CancellationToken ct)
         {
+            Category? existentCategory = await _ctx.Categories
+                .AsNoTracking()
+                .SingleOrDefaultAsync(category => category.Name == body.Name, ct);
+
+            if (existentCategory is not null)
+                return Result<Category>.Failure(Status.InvalidData, "Esta categoria ya existe");
+
             List<Routine> routines = [];
 
-            if(body.Routines.Length > 0)
+            if (body.Routines.Length > 0)
             {
                 routines = body.Routines
-                    .Select(async idRoutine => await _ctx.Routines.FirstOrDefaultAsync(dbRoutine => dbRoutine.IdRoutine == idRoutine))
-                    .Select(routine => routine.Result)
+                    .Select(idRoutine =>  _ctx.Routines.SingleOrDefault(dbRoutine => dbRoutine.IdRoutine == idRoutine))
                     .OfType<Routine>().ToList() ?? [];
             }
 
-            Category category = new Category { Name = body.Name, Color = body.Color, IdUser = user.Id, Routines = routines };
-            await _ctx.AddAsync(category);
-            await _ctx.SaveChangesAsync();
+            Category category = new Category { Name = body.Name, Color = new(body.Color), IdUser = user.Id, Routines = routines };
+            await _ctx.AddAsync(category, ct);
+            await _ctx.SaveChangesAsync(ct);
 
             return Result<Category>.Success(category);
+        }
+
+        /*
+        public async Task<Result<Category>> Update()
+        {
+        }
+        */
+        public async Task<Result<Category>> Delete(int id, CancellationToken ct)
+        {
+            Category? existentCategory = await _ctx.Categories.AsNoTracking().SingleOrDefaultAsync(category => category.IdCategory == id, ct);
+
+            if (existentCategory is null) return Result<Category>.Failure(Status.InvalidData, "No se encontro la categoría");
+
+            existentCategory.IsActive = false;
+
+            return Result<Category>.Success();
         }
     }
 }

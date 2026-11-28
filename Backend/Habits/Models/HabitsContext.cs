@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Habits.Models.Converters;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Habits.Models;
@@ -88,11 +89,14 @@ public partial class HabitsContext : IdentityDbContext<User>
            
 
             entity.Property(e => e.IdCategory).HasColumnName("id_routine_category");
-            entity.Property(e => e.Color)
-                .HasMaxLength(6)
-                .IsUnicode(false)
-                .HasDefaultValue("66ff33")
-                .HasColumnName("color");
+
+            entity.Property(category => category.Color)
+            .HasConversion<NullableColorConverter>()
+            .HasMaxLength(6)
+            .IsUnicode(false)
+            .HasDefaultValue(new Color("DCDCDC"))
+            .HasColumnName("color");
+
             entity.Property(e => e.IdUser)
                 .HasMaxLength(450)
                 .HasColumnName("id_user");

@@ -9,7 +9,7 @@ namespace Habits.API.Categories.DTO
     public static class GetCategoriesResponseExtensions
     {
         public static MinimalCategory ToGetCategoryResponse(this Category category) =>
-             new MinimalCategory(category.IdCategory, category.Name, category.Color);
+             new MinimalCategory(category.IdCategory, category.Name, category.Color.Hex);
         public static GetCategoriesResponse ToGetCategoriesResponse(this List<Category> categories)
         {
             var list = categories
