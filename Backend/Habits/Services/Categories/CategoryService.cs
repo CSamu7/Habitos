@@ -29,14 +29,11 @@ namespace Habits.Services.Categories
             if (existentCategory is not null)
                 return Result<Category>.Failure(Status.InvalidData, "Esta categoria ya existe");
 
-            List<Routine> routines = [];
+            List<Routine> dbRoutines = await _ctx.Routines
+                .Where(r => r.IdUser == user.Id)
+                .ToListAsync();
 
-            if (body.Routines.Length > 0)
-            {
-                routines = body.Routines
-                    .Select(idRoutine =>  _ctx.Routines.SingleOrDefault(dbRoutine => dbRoutine.IdRoutine == idRoutine))
-                    .OfType<Routine>().ToList() ?? [];
-            }
+            List<Routine> routines = dbRoutines.IntersectBy(body.Routines, r => r.IdRoutine).ToList();
 
             Category category = new Category { Name = body.Name, Color = new(body.Color), IdUser = user.Id, Routines = routines };
             await _ctx.AddAsync(category, ct);
@@ -45,11 +42,6 @@ namespace Habits.Services.Categories
             return Result<Category>.Success(category);
         }
 
-        /*
-        public async Task<Result<Category>> Update()
-        {
-        }
-        */
         public async Task<Result<Category>> Delete(int id, CancellationToken ct)
         {
             Category? existentCategory = await _ctx.Categories.AsNoTracking().SingleOrDefaultAsync(category => category.IdCategory == id, ct);
@@ -57,6 +49,8 @@ namespace Habits.Services.Categories
             if (existentCategory is null) return Result<Category>.Failure(Status.InvalidData, "No se encontro la categoría");
 
             existentCategory.IsActive = false;
+
+            await _ctx.SaveChangesAsync(ct);
 
             return Result<Category>.Success();
         }
