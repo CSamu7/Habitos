@@ -6,6 +6,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Respawn;
+using System.Diagnostics;
 using Testcontainers.MsSql;
 
 namespace Testing.IntegrationTesting
@@ -15,14 +16,13 @@ namespace Testing.IntegrationTesting
     public class CustomWebApplication : WebApplicationFactory<Program>, IAsyncLifetime
     {
         private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder
-            ("a:1.0")
-            .WithName("habits-integration-tests")
+            ("habits-database-test")
+            .WithName("habits-database-test")
             .WithExposedPort(1433)
             .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged("All done!"))
             .Build();
 
         private SqlConnection _dbConnection = null!;
-        private SqlConnectionStringBuilder _dbCon = new();
         private Respawner _respawner = null!;
         public async ValueTask InitializeAsync()
         {
@@ -65,7 +65,11 @@ namespace Testing.IntegrationTesting
                 (d => d.ServiceType == typeof(DbContextOptions<HabitsContext>));
 
                 services.Remove(dbContextDescriptor);
-                services.AddDbContext<HabitsContext>((_, option) => option.UseSqlServer(builder.ToString()));
+                services.AddDbContext<HabitsContext>((_, option) =>
+                {
+                    option.UseSqlServer(builder.ToString());
+                    option.LogTo(msg => Debug.WriteLine(msg)).EnableDetailedErrors().EnableSensitiveDataLogging();
+                });
             });
         }
     }
