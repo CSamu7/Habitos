@@ -1,4 +1,5 @@
 ﻿using Habits.API.Categories.DTO;
+using Habits.API.Categories.Filters;
 
 namespace Habits.API.Categories
 {
@@ -15,7 +16,8 @@ namespace Habits.API.Categories
                 .ProducesProblem(404);
 
             usernameGroup.MapPost("/categories", CategoriesEndpoints.Post)
-                .WithName("postCategory");
+                .WithName("postCategory")
+                .AddEndpointFilter<PostCategoryFilter>();
 
             categoriesGroup.MapGet("/{idCategory}", CategoriesEndpoints.Get)
                 .WithName("getCategory");

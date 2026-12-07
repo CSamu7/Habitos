@@ -24,7 +24,7 @@ namespace Habits.Services.Categories
         {
             Category? existentCategory = await _ctx.Categories
                 .AsNoTracking()
-                .SingleOrDefaultAsync(category => category.Name == body.Name, ct);
+                .SingleOrDefaultAsync(category => category.IdUser == user.Id, ct);
 
             if (existentCategory is not null)
                 return Result<Category>.Failure(Status.InvalidData, "Esta categoria ya existe");
@@ -41,15 +41,14 @@ namespace Habits.Services.Categories
 
             return Result<Category>.Success(category);
         }
-
-        public async Task<Result<Category>> Delete(int id, CancellationToken ct)
+        public async Task<Result<Category>> Delete(int id, User user, CancellationToken ct)
         {
-            Category? existentCategory = await _ctx.Categories.AsNoTracking().SingleOrDefaultAsync(category => category.IdCategory == id, ct);
+            Category? existentCategory = await _ctx.Categories
+                .SingleOrDefaultAsync(category => category.IdCategory == id && category.IdUser == user.Id, ct);
 
             if (existentCategory is null) return Result<Category>.Failure(Status.InvalidData, "No se encontro la categoría");
 
             existentCategory.IsActive = false;
-
             await _ctx.SaveChangesAsync(ct);
 
             return Result<Category>.Success();

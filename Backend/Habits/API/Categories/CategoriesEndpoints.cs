@@ -48,5 +48,16 @@ namespace Habits.API.Categories
         {
             return TypedResults.Ok();
         }
+
+        public async static Task<IResult> Delete(int id, UserManager<User> manager, CategoryService service, HttpContext ctx, CancellationToken ct)
+        {
+            User? user = await manager.GetUserAsync(ctx.User);
+
+            if (user is null) return TypedResults.Unauthorized();
+
+            Result<Category> result = await service.Delete(id, user, ct);
+
+            return result.ToHttpResponse();
+        }
     }
 }
