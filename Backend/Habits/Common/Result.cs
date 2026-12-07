@@ -15,6 +15,8 @@ public class Result<T>
     public string ErrorMessage { get => !Status.Equals(Status.Ok) ? _errorMessage! : throw new Exception("You can't check this value"); }
     public static Result<T> Success(T value, Status status = Status.Ok) =>
         new Result<T>(value, default, status);
+
+    public static Result<T> Success(Status status = Status.Ok) => new Result<T>(default, default, status);
     public static Result<T> Failure(Status status, string error) =>
         new Result<T>(default, error, status);
 }
@@ -25,6 +27,7 @@ public static class ResultExtensions
     {
         return result.Status switch
         {
+            Status.Ok => TypedResults.NoContent(),
             Status.InvalidData => TypedResults.Problem(result.ErrorMessage, statusCode: 400),
             Status.NotOwner => TypedResults.Problem(result.ErrorMessage, statusCode: 401),
             Status.NotFound => TypedResults.Problem(result.ErrorMessage, statusCode: 404),

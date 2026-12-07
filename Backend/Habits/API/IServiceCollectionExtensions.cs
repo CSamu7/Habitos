@@ -1,4 +1,6 @@
 ﻿using FluentValidation;
+using Habits.API.Categories.DTO;
+using Habits.API.Categories.Validations;
 using Habits.API.DailyRoutines.DTO;
 using Habits.API.DailyRoutines.Filters;
 using Habits.API.DailyRoutines.Validation;
@@ -41,9 +43,13 @@ namespace Habits.API
         {
             services.AddScoped<IValidator<GetDailyRoutineQueryParams>, DailyRoutineQueryParamsValidation>();
             services.AddScoped<IValidator<PatchDailyRoutineRequest>, PatchDailyTaskValidation>();
+
             services.AddScoped<IValidator<PostRoutineRequest>, PostRoutineRequestValidation>();
             services.AddScoped<IValidator<RegisterUserRequest>, RegisterUserRequestValidation>();
             services.AddScoped<IValidator<PatchUserRequest>, PatchUserRequestValidation>();
+
+            services.AddScoped<IValidator<PostCategoryRequest>, PostCategoryValidation>();
+
             services.AddScoped<IAuthorizationHandler, RoutineAuthorizationHandler>();
             services.AddScoped<IAuthorizationHandler, IsOwnerHandler>();
             services.AddScoped<IAuthorizationHandler, IsDailyRoutineOwner>();
