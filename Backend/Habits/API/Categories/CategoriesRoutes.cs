@@ -22,6 +22,9 @@ namespace Habits.API.Categories
             categoriesGroup.MapGet("/{idCategory}", CategoriesEndpoints.Get)
                 .WithName("getCategory");
 
+            categoriesGroup.MapDelete("/{idCategory}", CategoriesEndpoints.Delete)
+                .WithName("deleteCategory");
+
             return builder;
         }
     }

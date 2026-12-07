@@ -10,7 +10,6 @@ namespace Testing.UnitTesting.API.Validations
         [InlineData("#FE33")]
         [InlineData("64444GG")]
         [InlineData("F0P")]
-        //Ampliar pruebas a 3 caracteres.
         public void Color_is_not_valid(string color)
         {
             PostCategoryRequest dto = new("Prueba", color, []);
@@ -19,6 +18,19 @@ namespace Testing.UnitTesting.API.Validations
             var result = validation.TestValidate(dto);
 
             result.ShouldHaveValidationErrorFor(x => x.Color);
+        }
+        [Theory]
+        [InlineData("#F33")]
+        [InlineData("F33")]
+        [InlineData("ffffff")]
+        public void Color_is_valid(string color)
+        {
+            PostCategoryRequest dto = new("Prueba", color, []);
+            PostCategoryValidation validation = new PostCategoryValidation();
+
+            var result = validation.TestValidate(dto);
+
+            result.ShouldNotHaveAnyValidationErrors();
         }
 
         [Fact]

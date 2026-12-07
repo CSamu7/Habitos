@@ -11,6 +11,9 @@
 
         private string Normalize(string hex)
         {
+            if (hex.First() == '#')
+                hex = hex.Substring(1);
+                  
             if (hex.Length != 3 && hex.Length != 6) throw new ArgumentException();
 
             string upper = hex.ToUpper();
